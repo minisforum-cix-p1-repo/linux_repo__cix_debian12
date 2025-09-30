@@ -1,0 +1,11 @@
+[Unit]
+Description=Cix JACK auto-switch service
+Before=gdm.service
+
+[Service]
+Type=simple
+#ExecStart=/usr/bin/cix_audio_switch.sh
+ExecStart=
+
+[Install]
+WantedBy=multi-user.target

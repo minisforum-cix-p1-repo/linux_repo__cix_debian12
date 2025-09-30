@@ -1,0 +1,40 @@
+#!/bin/bash
+
+START_TIMEOUT=15
+SUCCESS_PATTERN="Registering session with GDM"
+GDM_SERVICE="gdm3"
+GNOME_SHELL_BIN="/usr/bin/gnome-shell"
+FLAG_FILE="/var/run/gnome-shell-start-failed" 
+cleanup_flag(){
+    if [ -f "$FLAG_FILE" ]; then
+        rm -f "$FLAG_FILE"
+    fi
+}
+
+start_time=$(systemctl show -p ActiveEnterTimestamp "$GDM_SERVICE" | cut -d= -f2)
+start_timestamp=$(date -d "$start_time" +%s)
+echo "starttime: $start_time overtim: $START_TIMEOUT"
+
+if [ -f "$FLAG_FILE" ]; then
+    echo "already restart gdm....."
+    exit 0
+fi
+
+elapsed=0
+while [ $elapsed -lt $START_TIMEOUT ]; do
+    if journalctl -b 0  "$GNOME_SHELL_BIN" --since "$start_time" -o cat | grep -q "$SUCCESS_PATTERN"; then
+        echo "gnome-shell sucess run"
+        cleanup_flag
+        exit 0
+    fi
+
+    sleep 3
+    elapsed=$((elapsed + 3))
+done
+
+touch "$FLAG_FILE"
+echo "gnome-shell start failed, touch : $FLAG_FILE"
+
+sudo pkill -9 -x "$(basename "$GNOME_SHELL_BIN")"
+sudo systemctl restart "$GDM_SERVICE"
+exit 1
