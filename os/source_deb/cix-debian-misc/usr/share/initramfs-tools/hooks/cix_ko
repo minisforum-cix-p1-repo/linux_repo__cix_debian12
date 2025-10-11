@@ -2,4 +2,6 @@
 #
 #cp -r /lib/modules/${version}/extra ${DESTDIR}/lib/modules/${version}/
 cp -r /lib/modules/${version}/kernel/drivers/gpu/drm/cix  ${DESTDIR}/lib/modules/${version}/kernel/drivers/gpu/drm/
-cp /usr/share/cix/bin/modetest ${DESTDIR}/usr/bin/
+if [ -e /usr/share/cix/bin/modetest ]; then
+	cp /usr/share/cix/bin/modetest ${DESTDIR}/usr/bin/
+fi
