@@ -1,8 +1,5 @@
 #!/bin/bash
 
-if [[ -e "/usr/lib/udev/rules.d/80-net-setup-link.rules" ]]; then
-    sed -i 's/NAME=\"$env{ID_NET_NAME}\"/NAME=\"$env{ID_NET_SLOT}\"/' /usr/lib/udev/rules.d/80-net-setup-link.rules
-fi
 if [[ -e "/etc/bluetooth/input.conf" ]]; then
     sed -ie "s:.*UserspaceHID=.*:UserspaceHID=true:" /etc/bluetooth/input.conf
 fi
